@@ -1,14 +1,17 @@
 import React from 'react';
-import { ExpoConfigView } from '@expo/samples';
+import { StyleSheet, Text, View } from 'react-native';
 
 export default function SettingsScreen() {
-  /**
-   * Go ahead and delete ExpoConfigView and replace it with your content;
-   * we just wanted to give you a quick view of your config.
-   */
-  return <ExpoConfigView />;
+  return (
+    <View style={styles.content}>
+      <Text accessibilityRole="header" style={styles.title}>Plant Classifier mobile demo</Text>
+      <Text>Built on Expo SDK 58.</Text>
+      <Text>The mobile demo captures and previews photos. It does not display a model prediction.</Text>
+    </View>
+  );
 }
 
-SettingsScreen.navigationOptions = {
-  title: 'app.json',
-};
+const styles = StyleSheet.create({
+  content: { padding: 16, gap: 12 },
+  title: { fontSize: 20, fontWeight: '600' },
+});

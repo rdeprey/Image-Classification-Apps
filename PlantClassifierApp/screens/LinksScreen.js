@@ -1,53 +1,45 @@
-import React, { useRef, useEffect } from 'react';
-import { Dimensions, ScrollView, StyleSheet, Image } from 'react-native';
-import MobileNet from '../MobileNet';
+import React, { useRef, useState } from 'react';
+import { Button, Image, ScrollView, StyleSheet, Text } from 'react-native';
+import { canSavePhotos, savePhoto } from './photoLibrary';
 
-export default function LinksScreen(props) {
-  const imageRef = useRef();
+function PhotoPreview({ uri }) {
+  const saving = useRef(false);
+  const [status, setStatus] = useState('idle');
 
-  useEffect(() => {
-    updateUi();
-  }, []);
-
-  const updateUi = () => {
-    return (
-      <ScrollView style={styles.container}>
-          <Image
-            ref={imageRef}
-            style={styles.image}
-            source={{uri: props.navigation.state.params.src}}
-          />
-          <MobileNet imgElem={imageRef} />
-      </ScrollView>
-    );
-  };
+  async function save() {
+    if (saving.current) return;
+    saving.current = true;
+    setStatus('saving');
+    try {
+      setStatus(await savePhoto(uri) ? 'saved' : 'denied');
+    } catch {
+      setStatus('error');
+    } finally {
+      saving.current = false;
+    }
+  }
 
   return (
-    <ScrollView style={styles.container}>
-        <Image
-          ref={imageRef}
-          style={styles.image}
-          source={{uri: props.navigation.state.params.src}}
-        />
+    <>
+      <Image accessibilityLabel="Captured photo" style={styles.image} source={{ uri }} resizeMode="contain" />
+      {canSavePhotos && <Button title="Save to photos" onPress={save} disabled={status === 'saving' || status === 'saved'} />}
+      {status === 'saved' && <Text accessibilityLiveRegion="polite">Saved to photos.</Text>}
+      {status === 'denied' && <Text accessibilityRole="alert">Photo library access was not granted. Your preview is still here.</Text>}
+      {status === 'error' && <Text accessibilityRole="alert">Could not save the photo. Try again.</Text>}
+    </>
+  );
+}
+
+export default function LinksScreen({ route }) {
+  const uri = route?.params?.uri;
+  return (
+    <ScrollView contentContainerStyle={styles.content}>
+      {uri ? <PhotoPreview key={uri} uri={uri} /> : <Text>Take a photo on the Camera tab to see it here.</Text>}
     </ScrollView>
   );
 }
 
-LinksScreen.navigationOptions = {
-  title: 'Prediction',
-};
-
-const win = Dimensions.get('window');
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingTop: 15,
-    backgroundColor: '#fff',
-  },
-  image: {
-    flex: 1,
-    alignSelf: 'center',
-    width: win.width - 20,
-    height: win.height / 2,
-  }
+  content: { padding: 16, gap: 12 },
+  image: { width: '100%', height: 360, backgroundColor: '#eee' },
 });
